@@ -68,14 +68,26 @@ Decisiones confirmadas:
 
 **Pendiente de implementación:** crear la ruta de servidor y completar la comunicación frontend-servidor-Groq. La configuración de la credencial no significa que la integración funcional ya exista. La entrega deberá incluir un ejemplo de variables de entorno sin credenciales reales.
 
-### Modelo — discrepancia pendiente
+### Modelo — discrepancia resuelta
 
-Hay dos referencias incompatibles en el material de partida:
+El README principal solicita `qwen/qwen3.6-27b`, pero tras verificar los modelos disponibles en Groq mediante `GET /v1/models`, el identificador correcto es `qwen/qwen3.8-27b`. Se actualizó `MODEL_INFO.model` en `types.ts` y se documentó la decisión en los SDD de la fase 002.
 
-1. El README principal solicita `qwen/qwen3.6-27b`.
-2. La checklist de evaluación menciona el modelo Llama 3 de Meta disponible en Groq, sin especificar aquí un identificador concreto.
+### Indicador de conexión — 4 estados
 
-**Cuestión abierta:** resolver qué modelo e identificador exacto se utilizarán antes de implementar la integración. No sustituir ni modificar silenciosamente ninguna de estas referencias.
+Tras validación visual, se amplió el indicador de conexión de 2 a 4 estados mediante el tipo `ConnectionStatus`:
+
+| Estado | Color | Texto | Condición |
+|---|---|---|---|
+| `unverified` | Gris neutro | «Sin verificar» | Sin peticiones realizadas |
+| `connecting` | Amarillo | «Conectando...» | Petición en curso |
+| `connected` | Verde | «Groq conectado» | Última petición satisfactoria |
+| `error` | Rojo | «Error de conexión» | Fallo de red (`NETWORK_ERROR`) |
+
+Se añadió la variable CSS `--warning` para el color amarillo del estado `connecting`. El error de conexión solo se activa con `NETWORK_ERROR`; otros errores (rate limit, autenticación, servidor) no cambian este indicador.
+
+### Gráfico de distribución de tokens — corrección
+
+Se corrigió el orden de dibujo de los segmentos en el gráfico de anillo (`TokenDistribution`): ahora se dibuja primero el segmento cian de entrada (`stroke-prompt`) comenzando en offset 0, y después el segmento violeta de salida (`stroke-completion`) con offset `-promptLength`, asegurando que ambos segmentos sean contiguos y visibles.
 
 ## 4. Requisitos funcionales
 

@@ -11,7 +11,6 @@ export function TokenDistribution({ prompt, completion }: { prompt: number; comp
   const completionPct = isEmpty ? 0 : 100 - promptPct
   const promptLength = (promptPct / 100) * CIRCUMFERENCE
   const completionLength = (completionPct / 100) * CIRCUMFERENCE
-  const completionOffset = -promptLength
 
   return (
     <section aria-labelledby="distribution-title" className="flex flex-col gap-4 rounded-xl border bg-card p-4">
@@ -43,9 +42,9 @@ export function TokenDistribution({ prompt, completion }: { prompt: number; comp
                   r={RADIUS}
                   fill="none"
                   strokeWidth="10"
-                  strokeDasharray={`${completionLength} ${CIRCUMFERENCE - completionLength}`}
+                  strokeDasharray={`${promptLength} ${CIRCUMFERENCE - promptLength}`}
                   strokeDashoffset={0}
-                  className="stroke-completion"
+                  className="stroke-prompt"
                 />
                 <circle
                   cx="50"
@@ -53,9 +52,9 @@ export function TokenDistribution({ prompt, completion }: { prompt: number; comp
                   r={RADIUS}
                   fill="none"
                   strokeWidth="10"
-                  strokeDasharray={`${promptLength} ${CIRCUMFERENCE - promptLength}`}
-                  strokeDashoffset={completionOffset}
-                  className="stroke-prompt"
+                  strokeDasharray={`${completionLength} ${CIRCUMFERENCE - completionLength}`}
+                  strokeDashoffset={-promptLength}
+                  className="stroke-completion"
                 />
               </>
             )}

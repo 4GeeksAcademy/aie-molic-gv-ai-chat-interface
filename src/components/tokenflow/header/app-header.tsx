@@ -1,16 +1,55 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { MODEL_INFO } from '@/lib/tokenflow/types'
+import { MODEL_INFO, type ConnectionStatus } from '@/lib/tokenflow/types'
 import { Logo } from './logo'
 import { ThemeToggle } from './theme-toggle'
 
 interface AppHeaderProps {
-  connection: 'connected' | 'error'
+  connection: ConnectionStatus
   actions?: ReactNode
 }
 
+const CONNECTION_CONFIG: Record<ConnectionStatus, { label: string; srLabel: string; dot: string; pulse: boolean; border: string; bg: string; text: string }> = {
+  unverified: {
+    label: 'Sin verificar',
+    srLabel: 'Estado de conexión sin verificar',
+    dot: 'bg-muted-foreground/50',
+    pulse: false,
+    border: 'border-border',
+    bg: 'bg-surface',
+    text: 'text-muted-foreground',
+  },
+  connecting: {
+    label: 'Conectando...',
+    srLabel: 'Conectando con Groq',
+    dot: 'bg-warning',
+    pulse: true,
+    border: 'border-warning/30',
+    bg: 'bg-warning/10',
+    text: 'text-warning',
+  },
+  connected: {
+    label: 'Groq conectado',
+    srLabel: 'Groq conectado correctamente',
+    dot: 'bg-success',
+    pulse: true,
+    border: 'border-success/30',
+    bg: 'bg-success/10',
+    text: 'text-success',
+  },
+  error: {
+    label: 'Error de conexión',
+    srLabel: 'Error de conexión con Groq',
+    dot: 'bg-destructive',
+    pulse: false,
+    border: 'border-destructive/30',
+    bg: 'bg-destructive/10',
+    text: 'text-destructive',
+  },
+}
+
 export function AppHeader({ connection, actions }: AppHeaderProps) {
-  const connected = connection === 'connected'
+  const cfg = CONNECTION_CONFIG[connection]
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
@@ -29,19 +68,16 @@ export function AppHeader({ connection, actions }: AppHeaderProps) {
 
         <div
           role="status"
-          className={cn(
-            'flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium',
-            connected ? 'border-success/30 bg-success/10 text-success' : 'border-destructive/30 bg-destructive/10 text-destructive',
-          )}
+          className={cn('flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium', cfg.border, cfg.bg, cfg.text)}
         >
           <span className="relative flex size-2" aria-hidden="true">
-            {connected && (
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
+            {cfg.pulse && (
+              <span className={cn('absolute inline-flex size-full animate-ping rounded-full opacity-60 motion-reduce:hidden', cfg.dot)} />
             )}
-            <span className={cn('relative inline-flex size-2 rounded-full', connected ? 'bg-success' : 'bg-destructive')} />
+            <span className={cn('relative inline-flex size-2 rounded-full', cfg.dot)} />
           </span>
-          <span className="hidden sm:inline">{connected ? 'Groq conectado' : 'Sin conexión'}</span>
-          <span className="sr-only sm:hidden">{connected ? 'Groq conectado' : 'Sin conexión con Groq'}</span>
+          <span className="hidden sm:inline">{cfg.label}</span>
+          <span className="sr-only sm:hidden">{cfg.srLabel}</span>
         </div>
 
         {actions}

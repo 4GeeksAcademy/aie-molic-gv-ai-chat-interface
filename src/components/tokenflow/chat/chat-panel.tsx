@@ -5,7 +5,6 @@ import type { ChatMessage, ChatStatus } from '@/lib/tokenflow/types'
 import { ChatError } from './chat-error'
 import { ChatInput } from './chat-input'
 import { ClearChatDialog } from './clear-chat-dialog'
-import { DemoStateSwitcher, type DemoState } from './demo-state-switcher'
 import { MessageBubble } from './message-bubble'
 import { ThinkingIndicator } from './thinking-indicator'
 import { WelcomeScreen } from './welcome-screen'
@@ -13,8 +12,6 @@ import { WelcomeScreen } from './welcome-screen'
 interface ChatPanelProps {
   messages: ChatMessage[]
   status: ChatStatus
-  demoState: DemoState | null
-  onDemoStateChange: (state: DemoState) => void
   onSend: (message: string) => void
   onRetry: () => void
   onClear: () => void
@@ -23,8 +20,6 @@ interface ChatPanelProps {
 export function ChatPanel({
   messages,
   status,
-  demoState,
-  onDemoStateChange,
   onSend,
   onRetry,
   onClear,
@@ -38,8 +33,7 @@ export function ChatPanel({
 
   return (
     <section aria-label="Conversación" className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2.5 md:px-6">
-        <DemoStateSwitcher value={demoState} onChange={onDemoStateChange} />
+      <div className="flex shrink-0 items-center justify-end gap-3 border-b px-4 py-2.5 md:px-6">
         <ClearChatDialog disabled={messages.length === 0 || status === 'loading'} onConfirm={onClear} />
       </div>
 

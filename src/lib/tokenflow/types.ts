@@ -1,5 +1,7 @@
 export type ChatRole = 'user' | 'assistant'
 
+export type ConnectionStatus = 'unverified' | 'connecting' | 'connected' | 'error'
+
 export interface TokenUsage {
   promptTokens: number
   completionTokens: number
@@ -13,6 +15,7 @@ export interface ChatMessage {
   createdAt: string
   usage?: TokenUsage
   responseTimeMs?: number
+  model?: string
 }
 
 export type ChatStatus = 'idle' | 'loading' | 'error'
@@ -29,5 +32,5 @@ export interface SessionStats {
 
 export const MODEL_INFO = {
   provider: 'Groq',
-  model: 'qwen/qwen3.6-27b',
+  model: 'qwen/qwen3.8-27b',
 } as const

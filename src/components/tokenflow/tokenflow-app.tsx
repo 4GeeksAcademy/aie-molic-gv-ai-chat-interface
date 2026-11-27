@@ -1,7 +1,7 @@
 'use client'
 
 import { BarChart3, PanelRightClose, PanelRightOpen } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -12,44 +12,72 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
-import { createDemoReply, DEMO_CONVERSATION } from '@/lib/tokenflow/demo-data'
+import { ChatError, sendChatMessage } from '@/lib/tokenflow/api'
 import { computeSessionStats } from '@/lib/tokenflow/stats'
-import type { ChatMessage, ChatStatus } from '@/lib/tokenflow/types'
+import type { ChatMessage, ChatStatus, ConnectionStatus } from '@/lib/tokenflow/types'
 import { ChatPanel } from './chat/chat-panel'
-import type { DemoState } from './chat/demo-state-switcher'
 import { AppHeader } from './header/app-header'
 import { StatsPanel } from './stats/stats-panel'
 
-const SIMULATED_LATENCY_MS = 1400
+function hasRealMessages(messages: ChatMessage[]): boolean {
+  return messages.some((m) => m.role === 'assistant' && m.usage !== undefined)
+}
 
 export function TokenFlowApp() {
-  const [messages, setMessages] = useState<ChatMessage[]>(DEMO_CONVERSATION)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [status, setStatus] = useState<ChatStatus>('idle')
-  const [demoState, setDemoState] = useState<DemoState | null>('active')
+  const [lastErrorCode, setLastErrorCode] = useState<string | null>(null)
   const [panelOpen, setPanelOpen] = useState(true)
-  const replyCount = useRef(0)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const isFetching = useRef(false)
 
   const stats = useMemo(() => computeSessionStats(messages), [messages])
+  const connection: ConnectionStatus =
+    status === 'loading'
+      ? 'connecting'
+      : status === 'error' && lastErrorCode === 'NETWORK_ERROR'
+        ? 'error'
+        : hasRealMessages(messages)
+          ? 'connected'
+          : 'unverified'
 
-  useEffect(() => () => cancelPending(), [])
-
-  function cancelPending() {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-  }
-
-  function simulateReply(history: ChatMessage[]) {
-    cancelPending()
+  async function fetchReply(history: ChatMessage[]) {
+    if (isFetching.current) return
+    isFetching.current = true
     setStatus('loading')
-    timer.current = setTimeout(() => {
-      const reply = createDemoReply(history, replyCount.current++)
-      setMessages((prev) => [...prev, reply])
+
+    const startTime = performance.now()
+
+    try {
+      const result = await sendChatMessage(
+        history.map(({ role, content }) => ({ role, content })),
+      )
+      const responseTimeMs = Math.round(performance.now() - startTime)
+
+      const assistantMessage: ChatMessage = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: result.content,
+        createdAt: new Date().toISOString(),
+        usage: result.usage,
+        responseTimeMs,
+        model: result.model,
+      }
+
+      setMessages((prev) => [...prev, assistantMessage])
       setStatus('idle')
-    }, SIMULATED_LATENCY_MS)
+      setLastErrorCode(null)
+    } catch (err) {
+      const code = err instanceof ChatError ? err.code : 'NETWORK_ERROR'
+      setLastErrorCode(code)
+      setStatus('error')
+    } finally {
+      isFetching.current = false
+    }
   }
 
   function handleSend(content: string) {
+    if (isFetching.current) return
+
     const userMessage: ChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
@@ -58,46 +86,25 @@ export function TokenFlowApp() {
     }
     const history = [...messages, userMessage]
     setMessages(history)
-    setDemoState(null)
-    simulateReply(history)
+    fetchReply(history)
+  }
+
+  function handleRetry() {
+    if (isFetching.current || messages.length === 0) return
+    setStatus('loading')
+    fetchReply(messages)
   }
 
   function handleClear() {
-    cancelPending()
     setMessages([])
     setStatus('idle')
-    setDemoState('empty')
-  }
-
-  function handleDemoState(state: DemoState) {
-    cancelPending()
-    setDemoState(state)
-    if (state === 'empty') {
-      setMessages([])
-      setStatus('idle')
-      return
-    }
-    setMessages(DEMO_CONVERSATION)
-    if (state === 'active') setStatus('idle')
-    if (state === 'error') setStatus('error')
-    if (state === 'loading') {
-      setMessages([
-        ...DEMO_CONVERSATION,
-        {
-          id: 'demo-pending',
-          role: 'user',
-          content: '¿Qué diferencia hay entre tokens de entrada y de salida?',
-          createdAt: '2026-11-27T10:05:00.000Z',
-        },
-      ])
-      setStatus('loading')
-    }
+    setLastErrorCode(null)
   }
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <AppHeader
-        connection={status === 'error' ? 'error' : 'connected'}
+        connection={connection}
         actions={
           <>
             <Sheet>
@@ -148,10 +155,8 @@ export function TokenFlowApp() {
         <ChatPanel
           messages={messages}
           status={status}
-          demoState={demoState}
-          onDemoStateChange={handleDemoState}
           onSend={handleSend}
-          onRetry={() => simulateReply(messages)}
+          onRetry={handleRetry}
           onClear={handleClear}
         />
 
