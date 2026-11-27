@@ -203,42 +203,42 @@ No incorporar estas funcionalidades sin una decisión posterior explícita.
 
 ## 9. Checklist de evaluación de 4Geeks
 
-- [ ] La aplicación llama correctamente a Groq usando `fetch`.
-- [ ] Cada petición incluye `Authorization: Bearer`.
-- [ ] Cada petición incluye `Content-Type: application/json`.
-- [ ] Se envía el historial completo de conversación a la API.
-- [ ] Se utiliza `async/await`.
-- [ ] Existe un estado de carga visible.
-- [ ] Los errores HTTP y de red se capturan y se muestran comprensiblemente.
-- [ ] `useState` gestiona mensajes, carga y métricas.
-- [ ] `useEffect` recupera y sincroniza el historial con `localStorage`.
-- [ ] Se extrae correctamente el objeto `usage`.
-- [ ] Se acumulan los tokens de prompt.
-- [ ] Se acumulan los tokens de completado.
-- [ ] Se muestran los tokens totales.
-- [ ] Se muestra al menos una métrica adicional.
-- [ ] La conversación sobrevive a una recarga.
-- [ ] Existe un mecanismo para borrar el historial.
-- [ ] La interfaz funciona y resulta legible.
+- [x] La aplicación llama correctamente a Groq usando `fetch`.
+- [x] Cada petición incluye `Authorization: Bearer`.
+- [x] Cada petición incluye `Content-Type: application/json`.
+- [x] Se envía el historial completo de conversación a la API.
+- [x] Se utiliza `async/await`.
+- [x] Existe un estado de carga visible.
+- [x] Los errores HTTP y de red se capturan y se muestran comprensiblemente.
+- [x] `useState` gestiona mensajes, carga y métricas.
+- [x] `useEffect` recupera y sincroniza el historial con `localStorage`.
+- [x] Se extrae correctamente el objeto `usage`.
+- [x] Se acumulan los tokens de prompt.
+- [x] Se acumulan los tokens de completado.
+- [x] Se muestran los tokens totales.
+- [x] Se muestra al menos una métrica adicional.
+- [x] La conversación sobrevive a una recarga.
+- [x] Existe un mecanismo para borrar el historial.
+- [x] La interfaz funciona y resulta legible.
 
 ## 10. Pruebas y validación previstas
 
 Durante el desarrollo deberá comprobarse:
 
-- [ ] Envío del primer mensaje.
-- [ ] Envío de varios mensajes consecutivos.
-- [ ] Groq recibe el contexto previo en peticiones posteriores.
-- [ ] Cabeceras HTTP requeridas.
-- [ ] Indicador de carga durante el procesamiento.
-- [ ] Formato y roles de los mensajes.
-- [ ] Procesamiento correcto de `usage`.
-- [ ] Acumulación correcta de contadores, sin duplicados.
-- [ ] Recarga y restauración de la conversación.
-- [ ] Continuación de la conversación restaurada.
-- [ ] Borrado del historial.
-- [ ] Simulación de un error HTTP.
-- [ ] Simulación de un fallo de red.
-- [ ] Los errores no destruyen el historial existente.
+- [x] Envío del primer mensaje.
+- [x] Envío de varios mensajes consecutivos.
+- [x] Groq recibe el contexto previo en peticiones posteriores.
+- [x] Cabeceras HTTP requeridas.
+- [x] Indicador de carga durante el procesamiento.
+- [x] Formato y roles de los mensajes.
+- [x] Procesamiento correcto de `usage`.
+- [x] Acumulación correcta de contadores, sin duplicados.
+- [x] Recarga y restauración de la conversación.
+- [x] Continuación de la conversación restaurada.
+- [x] Borrado del historial.
+- [x] Simulación de un error HTTP.
+- [x] Simulación de un fallo de red.
+- [x] Los errores no destruyen el historial existente.
 
 ## 11. Entrega prevista
 
@@ -274,13 +274,14 @@ Este archivo es la referencia para las fases posteriores. En esta tarea solo se 
 - Proyecto Next.js inicializado con TypeScript, Tailwind CSS, ESLint, App Router y directorio `src`.
 - API Key de Groq configurada localmente en `.env.local` como `GROQ_API_KEY`; no se reproduce su valor.
 - `.env.local` está excluido por `.gitignore`; `git check-ignore .env.local` confirmó que se ignora y `git ls-files .env.local` confirmó que no está rastreado.
-- La integración con Groq, incluida `src/app/api/chat/route.ts`, sigue pendiente de implementación.
+- Integración con Groq completada: `src/app/api/chat/route.ts` operativa.
+- Persistencia con localStorage completada: inicialización mediante lazy state, guardado vía `useEffect`.
+- Borrado completo de sesión implementado: incluye limpieza de localStorage.
+- Documentación: README.md y README.es.md pendientes (última tarea).
 
-La configuración local de la clave y la protección del archivo ya están realizadas; no deben confundirse con una funcionalidad de chat ya operativa.
-
-| Tema | Información disponible | Pendiente |
-|---|---|---|
-| Modelo de IA | README: `qwen/qwen3.6-27b`; checklist: Llama 3 de Meta en Groq. | Resolver discrepancia e identificar modelo exacto sin sustituciones silenciosas. |
-| Borrado de conversación | Se deben borrar mensajes y almacenamiento local. | Decidir si el borrado reinicia también las estadísticas acumuladas. |
-
-La arquitectura de autenticación ya no es una decisión pendiente: se acordó `.env.local` con `GROQ_API_KEY` y una ruta de servidor de Next.js para proteger la clave. Su implementación sigue pendiente. Las demás cuestiones listadas permanecen abiertas y no se consideran decisiones tomadas ni funcionalidades implementadas.
+| Tema | Decisión |
+|---|---|
+| Modelo de IA | `qwen/qwen3.8-27b` (disponible en Groq, verificado) |
+| Borrado de conversación | Reinicia mensajes, estadísticas y localStorage |
+| Almacenamiento local | Clave `tokenflow_session`, lazy initializer, validación estructural al restaurar |
+| Seguridad ante concurrencia | `sessionVersion` con `useRef` para descartar respuestas obsoletas |
